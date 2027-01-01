@@ -567,7 +567,7 @@ function renderHero(){
   const M=progressoCanais();
   const pct=M?Math.round(M.feito*100/M.total):(tot?Math.round(ok*100/tot):0), C=2*Math.PI*23, seq=sequencia();
   const anel=(rot,f,m)=>{
-    if(!m)return `<div class="an off" title="Sem meta de ${rot}"><div class="rg"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/></svg><b>—</b></div><span>${rot}</span></div>`;
+    if(!m)return `<div class="an vaga"></div>`; // sem meta desse tipo: espaço vazio, mantém o alinhamento
     const c=2*Math.PI*16,pp=Math.min(1,f/m);
     return `<div class="an ${f>=m?"ok":""}" title="${rot}: ${f} de ${m}"><div class="rg"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="v" cx="20" cy="20" r="16" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pp)}"/></svg><b>${f}<em>/${m}</em></b></div><span>${rot}</span></div>`;
   };

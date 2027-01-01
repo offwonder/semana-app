@@ -207,6 +207,26 @@ kbd{font:11.5px "Segoe UI";background:rgba(255,255,255,.08);border-radius:5px;pa
 .num b{min-width:26px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
 /* ---------- canais ---------- */
 .hero{flex-wrap:wrap}
+.metasBox{margin:10px 12px 0;padding:12px 14px 6px;border-radius:16px;background:var(--hover);border:1px solid var(--line);flex:none}
+.mbh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.mbh span{font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.mbh b{font-size:12px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}.mbh b em{font-style:normal;color:var(--muted);font-weight:500}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px;gap:10px;align-items:center;padding:9px 0}
+.mr+.mr{border-top:1px solid var(--line)}
+.mn{min-width:0}
+.mn b{display:block;font-size:13.5px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.mr.batida .mn span{color:var(--postado);font-weight:600}
+.an{display:flex;flex-direction:column;align-items:center;gap:3px}
+.an .rg{position:relative;width:40px;height:40px;display:grid;place-items:center}
+.an svg{position:absolute;inset:0;width:40px;height:40px;transform:rotate(-90deg);fill:none;stroke-width:4}
+.an svg circle{stroke:var(--trk)}.an svg circle.v{stroke:var(--b2);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.an.ok svg circle.v{stroke:var(--postado)}
+.an b{position:relative;font-size:11px;font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.an b em{font-style:normal;font-weight:500;color:var(--muted);font-size:10px}
+.an.off svg circle{stroke-dasharray:3 4}.an.off b{color:var(--faint);font-weight:500}
+.an span{font-size:10.5px;color:var(--muted)}
+body.cpt .metasBox{display:none!important}
 .mcs{flex-basis:100%;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:9px}
 body.claro .mcs{border-top-color:rgba(0,0,0,.08)}
 .mch{font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
@@ -303,6 +323,7 @@ body.cpt .item.open{background:none}
 </div>
 <div id="vMain" style="display:contents">
   <div class="hero pywebview-drag-region" id="hero"></div>
+  <div class="metasBox" id="metasBox"></div>
   <div class="tabs" id="tabs"></div>
   <div class="main" id="main"></div>
   <div class="foot">
@@ -513,9 +534,20 @@ function renderHero(){
   const pend=vs.filter(v=>v.etapa!=="Postado"), sem=daSemana(), tot=sem.length, ok=sem.filter(v=>v.etapa==="Postado").length;
   const M=progressoCanais();
   const pct=M?Math.round(M.feito*100/M.total):(tot?Math.round(ok*100/tot):0), C=2*Math.PI*23, seq=sequencia();
-  const barra=(rot,f,m)=>m?`<div class="br ${f>=m?"ok":""}"><span>${rot}</span><b>${f}<em>/${m}</em></b><i><u style="width:${Math.min(100,f*100/m)}%"></u></i></div>`
-    :`<div class="br vazio0"><span>${rot}</span><b>—</b></div>`;
-  const metasHTML=M?`<div class="mcs"><div class="mch">Metas da semana</div>${M.linhas.map(x=>`<div class="mc"><span class="cn" title="${esc(x.c.nome)}">${esc(x.c.nome)}</span>${barra("Shorts",x.s,+x.c.short)}${barra("Longos",x.l,+x.c.longo)}</div>`).join("")}</div>`:"";
+  const anel=(rot,f,m)=>{
+    if(!m)return `<div class="an off" title="Sem meta de ${rot}"><div class="rg"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/></svg><b>—</b></div><span>${rot}</span></div>`;
+    const c=2*Math.PI*16,pp=Math.min(1,f/m);
+    return `<div class="an ${f>=m?"ok":""}" title="${rot}: ${f} de ${m}"><div class="rg"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="v" cx="20" cy="20" r="16" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pp)}"/></svg><b>${f}<em>/${m}</em></b></div><span>${rot}</span></div>`;
+  };
+  if(M){
+    metasBox.style.display="";
+    metasBox.innerHTML=`<div class="mbh"><span>Metas da semana</span><b>${M.feito}<em>/${M.total}</em> · ${pct}%</b></div>`+
+      M.linhas.map(x=>{const f=Math.min(x.s,+x.c.short||0)+Math.min(x.l,+x.c.longo||0),t=(+x.c.short||0)+(+x.c.longo||0),falta=t-f;
+        return `<div class="mr ${falta<=0?"batida":""}"><div class="mn"><b title="${esc(x.c.nome)}">${esc(x.c.nome)}</b>
+          <span>${falta<=0?"Meta batida 🎉":`Faltam ${falta} vídeo${falta>1?"s":""}`}</span></div>
+          ${anel("Shorts",x.s,+x.c.short)}${anel("Longos",x.l,+x.c.longo)}</div>`}).join("");
+  }else{metasBox.style.display="none";metasBox.innerHTML=""}
+  const metasHTML="";
   const rotulo=hj<0?"Amanhã · segunda":"Hoje · "+DIAS[i].toLowerCase();
   let titulo,linha;
   if(!vs.length){titulo=hj<0?"Planeje a semana":"Dia livre";linha="Nenhum vídeo marcado. Bora adicionar um?"}

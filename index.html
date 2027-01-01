@@ -18,6 +18,7 @@
   --b1:#ff4d4d; --b2:#e60000; --brand:linear-gradient(135deg,var(--b1),var(--b2));
   --thumb:#c084fc; --gravar:#fb923c; --editar:#fbbf24; --postar:#60a5fa; --postado:#34d399;
   --trk:rgba(255,255,255,.1); --mix:#fff;
+  --f:"Segoe UI Variable Text","Segoe UI",sans-serif; --fd:"Segoe UI Variable Display","Segoe UI",sans-serif;
 }
 /* ---------- tema claro ---------- */
 body.claro{color-scheme:light;
@@ -44,7 +45,7 @@ body.claro .nota:focus{background:rgba(0,0,0,.04)}
 body.claro .tab.sel{box-shadow:0 6px 16px rgba(230,0,0,.25)}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--txt);font:14px "Segoe UI Variable Text","Segoe UI",sans-serif;
+body{background:var(--bg);color:var(--txt);font:14px var(--f);
   overflow:hidden;display:flex;flex-direction:column;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -55,7 +56,7 @@ textarea{resize:none;line-height:1.5;display:block;overflow:hidden}
 
 /* topo */
 .top{display:flex;align-items:center;gap:2px;padding:14px 12px 0 20px;flex:none}
-.top h1{flex:1;font:600 17px "Segoe UI Variable Display","Segoe UI";white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px}
+.top h1{flex:1;font:600 17px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px}
 .top h1 span{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
 .ib{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--faint);flex:none}
 .ib:hover{background:var(--hover);color:var(--txt)}
@@ -69,12 +70,12 @@ textarea{resize:none;line-height:1.5;display:block;overflow:hidden}
 .hero .tx{flex:1;overflow:hidden}
 .hero small{display:block;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--b1)}
 .hero.feito small{color:var(--postado)}
-.hero b{display:block;font:600 18px/1.25 "Segoe UI Variable Display","Segoe UI";margin:2px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero b{display:block;font:600 18px/1.25 var(--fd);margin:2px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero p{font-size:12.5px;color:#d4d4d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero p em{font-style:normal;color:var(--c);font-weight:600}
 .ring{width:54px;height:54px;flex:none;position:relative;display:grid;place-items:center}
 .ring svg{position:absolute;inset:0;width:54px;height:54px;transform:rotate(-90deg);stroke-width:5}
-.ring b{font:700 13px "Segoe UI Variable Display","Segoe UI";margin:0}
+.ring b{font:700 13px var(--fd);margin:0}
 .fogo{margin-left:8px;color:#ffc2a8;text-transform:none;letter-spacing:0}
 
 /* dias */
@@ -82,7 +83,7 @@ textarea{resize:none;line-height:1.5;display:block;overflow:hidden}
 .tab{padding:6px 0 8px;border-radius:10px;text-align:center;color:var(--faint);transition:background .15s,box-shadow .15s}
 .tab:hover{color:var(--muted)}
 .tab small{display:block;font-size:11px}
-.tab b{display:block;font:500 16px/1.3 "Segoe UI Variable Display","Segoe UI"}
+.tab b{display:block;font:500 16px/1.3 var(--fd)}
 .tab .dots{display:flex;gap:3px;justify-content:center;height:5px;margin-top:4px}
 .tab .dots i{width:5px;height:5px;border-radius:50%;background:var(--c)}
 .tab.hoje{color:var(--muted)}
@@ -163,10 +164,10 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.6);cursor:poi
 /* painéis (histórico / lembretes) */
 .pn{flex:1;overflow-y:auto;min-height:0;padding:14px 20px 16px}
 .pn::-webkit-scrollbar{width:4px}.pn::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:2px}
-.pn h2{font:600 15px "Segoe UI Variable Display","Segoe UI";margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.pn h2{font:600 15px var(--fd);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .stats div{background:var(--hover);border-radius:10px;padding:10px;text-align:center}
-.stats b{display:block;font:600 20px "Segoe UI Variable Display","Segoe UI"}
+.stats b{display:block;font:600 20px var(--fd)}
 .stats span{font-size:11px;color:var(--muted)}
 .wk{font-size:11px;color:var(--faint);margin:14px 0 4px;display:flex;justify-content:space-between}
 .hi{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px}
@@ -186,6 +187,9 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.6);cursor:poi
 kbd{font:11.5px "Segoe UI";background:rgba(255,255,255,.08);border-radius:5px;padding:1px 6px;color:var(--txt)}
 
 /* ---------- versão celular/navegador ---------- */
+body.web{--f:"Inter",system-ui,-apple-system,sans-serif;--fd:"Inter",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";letter-spacing:-.005em}
+body.web h1,body.web h2,body.web .hero b,body.web .tab b{letter-spacing:-.02em}
 body.web{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.web #pin,body.web #fechar,body.web #bCpt,body.web .so-pc{display:none!important}
 body.web input,body.web textarea,body.web select{font-size:16px}
@@ -197,7 +201,7 @@ body.web .top{padding-top:16px}
 .login .logo{width:56px;height:56px;border-radius:16px;background:var(--brand);display:grid;place-items:center;color:#fff;margin-bottom:8px;
   box-shadow:0 10px 24px rgba(230,0,0,.35)}
 .login .logo svg{width:26px;height:26px}
-.login h1{font:700 24px "Segoe UI Variable Display","Segoe UI"}
+.login h1{font:700 24px var(--fd)}
 .login p{color:var(--muted);font-size:14px;margin-bottom:10px;line-height:1.5}
 .campo{background:var(--hover);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
 .campo:focus{border-color:var(--b2)}
@@ -290,7 +294,9 @@ let D={videos:[],notas_dia:{},fixo:false,historico:[],lembrete:{ativo:true,hora:
 let sel=0, aberto=null, vista="main";
 // celular/navegador: site publicado (github.io) ou teste local com ?web
 const WEB=location.hostname.endsWith("github.io")||new URLSearchParams(location.search).has("web");
-if(WEB)document.body.classList.add("web");
+if(WEB){document.body.classList.add("web");
+  const f=document.createElement("link");f.rel="stylesheet";
+  f.href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap";document.head.appendChild(f)}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
 const webApi={
   carregar:async()=>LS.get("semana_dados")||{},

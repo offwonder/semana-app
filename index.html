@@ -191,9 +191,22 @@ body.claro .del{color:#dc2626;background:rgba(220,38,38,.07);border-color:rgba(2
 kbd{font:11.5px "Segoe UI";background:rgba(255,255,255,.08);border-radius:5px;padding:1px 6px;color:var(--txt)}
 
 /* ---------- ideias e metas ---------- */
-.tab.ideia b{display:grid;place-items:center;height:21px}.tab.ideia b svg{width:17px;height:17px;color:var(--editar)}
-.tab.ideia.sel b svg{color:#fff}
-.tab .cnt{font-size:10px;font-weight:600;color:var(--editar);line-height:5px}.tab.sel .cnt{color:#fff}
+.tab.ideia{color:var(--editar);background:color-mix(in srgb,var(--editar) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--editar) 35%,transparent)}
+.tab.ideia:hover{background:color-mix(in srgb,var(--editar) 20%,transparent);color:var(--editar)}
+.tab.ideia small{color:var(--editar);font-weight:600}
+.tab.ideia b{display:grid;place-items:center;height:21px}.tab.ideia b svg{width:18px;height:18px;color:var(--editar);stroke-width:2.1}
+.tab.ideia .dots{height:14px;margin-top:2px}
+.tab .cnt{font-size:10px;font-weight:700;line-height:14px;min-width:16px;padding:0 5px;border-radius:7px;background:var(--editar);color:#1c1400}
+.tab.ideia.sel{background:linear-gradient(135deg,#fcd34d,#f59e0b);box-shadow:0 6px 18px rgba(245,158,11,.38);color:#1c1400}
+.tab.ideia.sel small,.tab.ideia.sel b svg{color:#1c1400}
+.tab.ideia.sel .cnt{background:#1c1400;color:#fcd34d}
+.ideiaHead{display:flex;align-items:center;gap:10px;margin:2px 0 8px;padding:11px 12px;border-radius:14px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--editar) 20%,transparent),color-mix(in srgb,var(--editar) 5%,transparent));
+  border:1px solid color-mix(in srgb,var(--editar) 30%,transparent)}
+.ideiaHead .ic2{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#1c1400;background:linear-gradient(135deg,#fcd34d,#f59e0b)}
+.ideiaHead .ic2 svg{width:19px;height:19px;stroke-width:2.1}
+.ideiaHead b{display:block;font-size:14px;font-weight:700}.ideiaHead span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.grp{color:var(--editar)!important}
 .item.ideia{--c:var(--editar)}
 .mt{display:flex;gap:6px;margin-top:9px}
 .mt div{flex:1;min-width:0;font-size:11.5px;color:var(--muted);white-space:nowrap}
@@ -207,25 +220,36 @@ kbd{font:11.5px "Segoe UI";background:rgba(255,255,255,.08);border-radius:5px;pa
 .num b{min-width:26px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
 /* ---------- canais ---------- */
 .hero{flex-wrap:wrap}
-.metasBox{margin:10px 12px 0;padding:12px 14px 6px;border-radius:16px;background:var(--hover);border:1px solid var(--line);flex:none}
-.mbh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.metasBox{margin:10px 12px 0;padding:12px 14px 6px;border-radius:16px;flex:none;
+  background:linear-gradient(160deg,rgba(255,50,50,.13),rgba(255,50,50,.03) 45%,rgba(255,255,255,.02));border:1px solid rgba(255,80,80,.2)}
+body.claro .metasBox{background:linear-gradient(160deg,rgba(230,0,0,.07),rgba(255,255,255,.7) 50%);border-color:rgba(230,0,0,.14)}
+.mbh b strong{color:var(--b1);font-weight:700}body.claro .mbh b strong{color:var(--b2)}
+.av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;color:#fff;letter-spacing:.02em;
+  background:var(--brand);box-shadow:0 4px 12px rgba(230,0,0,.28)}
+.mr.batida .av{background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 4px 12px rgba(5,150,105,.3)}
+.mbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;cursor:pointer;user-select:none}
+.mbh span{display:flex;align-items:center;gap:4px}
+.mbh .chv{display:inline-grid;transform:rotate(90deg);transition:transform .2s;color:var(--muted)}.mbh .chv svg{width:12px;height:12px}
+.metasBox.fechado .chv{transform:rotate(0)}
+.metasBox.fechado{padding-bottom:12px}.metasBox.fechado .mbh{margin:0}
+.metasBox.fechado .mr{display:none}
 .mbh span{font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
 .mbh b{font-size:12px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}.mbh b em{font-style:normal;color:var(--muted);font-weight:500}
-.mr{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px;gap:10px;align-items:center;padding:9px 0}
-.mr+.mr{border-top:1px solid var(--line)}
+.mr{display:grid;grid-template-columns:30px minmax(0,1fr) 46px 46px;gap:10px;align-items:center;padding:6px 0}
+.mr+.mr{border-top:1px solid rgba(255,80,80,.1)}body.claro .mr+.mr{border-top-color:rgba(0,0,0,.06)}
 .mn{min-width:0}
-.mn b{display:block;font-size:13.5px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn b{display:block;font-size:13px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .mr.batida .mn span{color:var(--postado);font-weight:600}
-.an{display:flex;flex-direction:column;align-items:center;gap:3px}
-.an .rg{position:relative;width:40px;height:40px;display:grid;place-items:center}
-.an svg{position:absolute;inset:0;width:40px;height:40px;transform:rotate(-90deg);fill:none;stroke-width:4}
+.an{display:flex;flex-direction:column;align-items:center;gap:2px}
+.an .rg{position:relative;width:34px;height:34px;display:grid;place-items:center}
+.an svg{position:absolute;inset:0;width:34px;height:34px;transform:rotate(-90deg);fill:none;stroke-width:4}
 .an svg circle{stroke:var(--trk)}.an svg circle.v{stroke:var(--b2);stroke-linecap:round;transition:stroke-dashoffset .5s}
 .an.ok svg circle.v{stroke:var(--postado)}
-.an b{position:relative;font-size:11px;font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.an b{position:relative;font-size:10.5px;font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .an b em{font-style:normal;font-weight:500;color:var(--muted);font-size:10px}
 .an.off svg circle{stroke-dasharray:3 4}.an.off b{color:var(--faint);font-weight:500}
-.an span{font-size:10.5px;color:var(--muted)}
+.an span{font-size:10px;color:var(--muted)}
 body.cpt .metasBox{display:none!important}
 .mcs{flex-basis:100%;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:9px}
 body.claro .mcs{border-top-color:rgba(0,0,0,.08)}
@@ -352,6 +376,7 @@ const I={
  shrink:'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
  grow:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
  trash:'<svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>',
+ chev:'<svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>',
  ideia:'<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.2v.5h5V16c0-.9.4-1.7 1.1-2.2A6 6 0 0012 3z"/></svg>',
  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
  olho:'<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -439,7 +464,7 @@ function render(){
 
   const vs=doDia(sel);
   const nomeSel=sel===IDEIAS?"ideias":DIAS[sel].toLowerCase();
-  let h=`<textarea class="nota" id="notaDia" rows="1" placeholder="${sel===IDEIAS?"Anotações gerais, temas, inspirações…":"Anotações de "+nomeSel+"…"}">${esc(D.notas_dia[sel])}</textarea>`;
+  let h=(sel===IDEIAS?`<div class="ideiaHead"><div class="ic2">${I.ideia}</div><div><b>Banco de ideias</b><span>${vs.length?`${vs.length} ideia${vs.length>1?"s":""} guardada${vs.length>1?"s":""} · arraste ou abra pra marcar um dia`:"Guarde aqui as ideias sem dia marcado"}</span></div></div>`:"")+`<textarea class="nota" id="notaDia" rows="1" placeholder="${sel===IDEIAS?"Anotações gerais, temas, inspirações…":"Anotações de "+nomeSel+"…"}">${esc(D.notas_dia[sel])}</textarea>`;
   if(!vs.length) h+=`<div class="vazio">${sel===IDEIAS?"Nenhuma ideia ainda. Anote aqui tudo que vier na cabeça 💡<br>Depois arraste pra um dia ou abra e escolha o dia.":"Nada em "+nomeSel+"."}</div>`;
   if(sel===IDEIAS&&vs.length){
     const ordem=[...canais().map(c=>c.nome),...new Set(vs.map(v=>v.canal).filter(n=>n&&!canais().some(c=>c.nome===n))),""];
@@ -541,11 +566,15 @@ function renderHero(){
   };
   if(M){
     metasBox.style.display="";
-    metasBox.innerHTML=`<div class="mbh"><span>Metas da semana</span><b>${M.feito}<em>/${M.total}</em> · ${pct}%</b></div>`+
+    metasBox.classList.toggle("fechado",!!D.metasFechado);
+    metasBox.innerHTML=`<div class="mbh" title="Toque pra ${D.metasFechado?"abrir":"recolher"}"><span>Metas da semana <i class="chv">${I.chev}</i></span><b>${M.feito}<em>/${M.total}</em> · <strong>${pct}%</strong></b></div>`+
       M.linhas.map(x=>{const f=Math.min(x.s,+x.c.short||0)+Math.min(x.l,+x.c.longo||0),t=(+x.c.short||0)+(+x.c.longo||0),falta=t-f;
-        return `<div class="mr ${falta<=0?"batida":""}"><div class="mn"><b title="${esc(x.c.nome)}">${esc(x.c.nome)}</b>
+        const partes=x.c.nome.split(/\s*[-–—|:]\s*/).filter(Boolean),base=(partes.length>1?partes[partes.length-1]:x.c.nome).trim();
+        const pal=base.split(/\s+/).filter(Boolean),ini=(pal.length>1?pal[0][0]+pal[1][0]:base.slice(0,2)).toUpperCase()||"?";
+        return `<div class="mr ${falta<=0?"batida":""}"><div class="av">${esc(ini)}</div><div class="mn"><b title="${esc(x.c.nome)}">${esc(x.c.nome)}</b>
           <span>${falta<=0?"Meta batida 🎉":`Faltam ${falta} vídeo${falta>1?"s":""}`}</span></div>
           ${anel("Shorts",x.s,+x.c.short)}${anel("Longos",x.l,+x.c.longo)}</div>`}).join("");
+    metasBox.querySelector(".mbh").onclick=()=>{D.metasFechado=!D.metasFechado;api().salvar(D);renderHero()};
   }else{metasBox.style.display="none";metasBox.innerHTML=""}
   const metasHTML="";
   const rotulo=hj<0?"Amanhã · segunda":"Hoje · "+DIAS[i].toLowerCase();

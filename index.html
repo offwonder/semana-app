@@ -205,6 +205,33 @@ kbd{font:11.5px "Segoe UI";background:rgba(255,255,255,.08);border-radius:5px;pa
 .num button{width:32px;height:32px;border-radius:9px;background:var(--hover);font-size:17px;font-weight:600;color:var(--txt)}
 .num button:hover{background:rgba(127,127,127,.2)}
 .num b{min-width:26px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+/* ---------- canais ---------- */
+.mcs{margin-top:9px;display:flex;flex-direction:column;gap:7px}
+.mc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:end;font-size:11.5px;color:var(--muted)}
+.mc .cn{display:flex;align-items:center;gap:5px;color:var(--txt);font-weight:600;min-width:0}
+.mc .cn i{width:7px;height:7px;border-radius:50%;flex:none}
+.mc .cn{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mc .br{min-width:0;white-space:nowrap}.mc .br b{color:var(--txt);font-weight:600;font-size:11.5px;display:inline;margin:0}
+.mc .br i{display:block;height:4px;border-radius:2px;background:var(--trk);margin-top:3px;overflow:hidden}
+.mc .br i u{display:block;height:100%;background:var(--brand);border-radius:2px;transition:width .4s}.mc .br i u.cheio{background:var(--postado)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip2{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;background:var(--hover);font-size:12.5px;color:var(--muted);max-width:100%;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:background .15s,box-shadow .15s}
+.chip2 i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.chip2:hover{color:var(--txt)}
+.chip2.sel{color:var(--txt);font-weight:600;background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
+.dica0{font-size:12px;color:var(--faint);padding:6px 0}
+.grp{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);margin:12px 4px 6px;text-transform:uppercase;letter-spacing:.4px}
+.grp i{width:8px;height:8px;border-radius:50%}.grp span{margin-left:auto;font-weight:500;color:var(--faint)}
+.canais{padding:12px 0;border-bottom:1px solid var(--line)}
+.canais>p{font-size:13.5px}.canais>p small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+.can{padding:10px 0;border-bottom:1px dashed var(--line)}
+.can .l1{display:flex;align-items:center;gap:8px}.can .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.can .cnome{flex:1;font-weight:600}
+.can .l2{display:flex;gap:16px;margin-top:8px;padding-left:18px;flex-wrap:wrap}
+.cm{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.cm .num button{width:28px;height:28px}
+.addc{margin-top:10px}
 /* ---------- versão celular/navegador ---------- */
 body.web{--f:"Inter",system-ui,-apple-system,sans-serif;--fd:"Inter",system-ui,-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";letter-spacing:-.005em}
@@ -347,6 +374,14 @@ const doDia=i=>D.videos.filter(v=>v.dia===i).sort((a,b)=>(a.hora||"99:99").local
 function setEtapa(v,e){v.etapa=e;if(e==="Postado")v.postado_em=v.postado_em||iso(new Date());else delete v.postado_em}
 const sub=v=>[v.dia===IDEIAS?"Ideia":v.etapa,v.tipo,v.canal].filter(Boolean).map(esc).join(" · ");
 const daSemana=()=>D.videos.filter(v=>v.dia!==IDEIAS);
+const CANAL_CORES=["#2dd4bf","#f472b6","#a3e635","#38bdf8","#c4b5fd","#fdba74"];
+const canais=()=>(D.canais||[]).filter(c=>(c.nome||"").trim());
+const corCanal=n=>{const c=(D.canais||[]).find(c=>c.nome===n);return c?c.cor:"var(--faint)"};
+function migrarCanais(){
+  if(Array.isArray(D.canais))return;
+  const nomes=[...new Set([...D.videos,...(D.historico||[])].map(v=>v.canal).filter(Boolean))];
+  D.canais=nomes.map((n,i)=>({id:"c"+Date.now().toString(36)+i,nome:n,short:0,longo:0,cor:CANAL_CORES[i%CANAL_CORES.length]}));
+}
 
 /* ---------- tela principal ---------- */
 function render(){
@@ -378,9 +413,12 @@ function render(){
   const nomeSel=sel===IDEIAS?"ideias":DIAS[sel].toLowerCase();
   let h=`<textarea class="nota" id="notaDia" rows="1" placeholder="${sel===IDEIAS?"Anotações gerais, temas, inspirações…":"Anotações de "+nomeSel+"…"}">${esc(D.notas_dia[sel])}</textarea>`;
   if(!vs.length) h+=`<div class="vazio">${sel===IDEIAS?"Nenhuma ideia ainda. Anote aqui tudo que vier na cabeça 💡<br>Depois arraste pra um dia ou abra e escolha o dia.":"Nada em "+nomeSel+"."}</div>`;
-  const canais=[...new Set([...D.videos,...(D.historico||[])].map(v=>v.canal).filter(Boolean))];
-  h+=`<datalist id="dlCanais">${canais.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
-  for(const v of vs) h+=itemHTML(v);
+  if(sel===IDEIAS&&vs.length){
+    const ordem=[...canais().map(c=>c.nome),...new Set(vs.map(v=>v.canal).filter(n=>n&&!canais().some(c=>c.nome===n))),""];
+    for(const n of ordem){const g=vs.filter(v=>(v.canal||"")===n);if(!g.length)continue;
+      h+=`<div class="grp"><i style="background:${n?corCanal(n):"var(--faint)"}"></i>${n?esc(n):"Sem canal"}<span>${g.length}</span></div>`;
+      for(const v of g)h+=itemHTML(v)}
+  } else for(const v of vs) h+=itemHTML(v);
   main.innerHTML=h;
   notaDia.oninput=e=>{D.notas_dia[sel]=e.target.value;autog(e.target);salvar()};autog(notaDia);
   main.querySelectorAll(".item").forEach(ligar);
@@ -396,8 +434,8 @@ function itemHTML(v){
       <div class="lbl">${ideia?"Marcar pra um dia":"Dia"}</div><div class="seg g7">${DIAS.map((n,i)=>`<button class="op ${v.dia===i?"sel":""}" data-dia="${i}" style="--c:var(--b2)">${n.slice(0,3)}</button>`).join("")}<button class="op ${ideia?"sel":""}" data-dia="${IDEIAS}" style="--c:var(--editar)" title="Guardar como ideia, sem dia">💡</button></div>
       <div class="lbl ${ideia?"hide":""}">Etapa</div><div class="seg g5 ${ideia?"hide":""}">${ETAPAS.map(x=>`<button class="op ${v.etapa===x[0]?"sel":""}" data-et="${x[0]}" style="--c:var(${x[2]})" title="${x[0]}">${I[x[1]]}<em>${x[0]}</em></button>`).join("")}</div>
       <div class="lbl">Tipo</div><div class="seg g2">${TIPOS.map(t=>`<button class="op ${v.tipo===t?"sel":""}" data-tipo="${t}">${t}</button>`).join("")}</div>
-      <div class="duo"><div><div class="lbl">Canal</div><input class="fld" data-f="canal" list="dlCanais" value="${esc(v.canal)}" placeholder="Ex.: Minecraft"></div>
-        <div class="${ideia?"hide":""}"><div class="lbl">Postar às</div><input class="fld" type="time" data-f="hora" value="${esc(v.hora)}"></div></div>
+      <div class="lbl">${ideia?"Pra qual canal?":"Canal"}</div><div class="chips">${[...canais().map(c=>c.nome),...(v.canal&&!canais().some(c=>c.nome===v.canal)?[v.canal]:[])].map(n=>`<button class="chip2 ${v.canal===n?"sel":""}" data-canal="${esc(n)}" style="--c:${corCanal(n)}"><i></i>${esc(n)}</button>`).join("")}${canais().length?"":`<span class="dica0">Cadastre seus canais em ⚙️ Ajustes</span>`}</div>
+      <div class="${ideia?"hide":""}" style="max-width:130px"><div class="lbl">Postar às</div><input class="fld" type="time" data-f="hora" value="${esc(v.hora)}"></div>
       <div class="lbl">Anotações</div><textarea class="notas" data-f="notas" rows="1" placeholder="Escreva aqui…">${esc(v.notas)}</textarea>
       <div class="lbl">Links</div>
       ${v.links.map((l,i)=>`<div class="lk"><img src="https://www.google.com/s2/favicons?sz=32&domain=${encodeURIComponent(host(l))}" onerror="this.style.visibility='hidden'"><a data-url="${esc(l)}" title="${esc(l)}">${esc(l.replace(/^https?:\/\/(www\.)?/,""))}</a><button class="ib" data-rml="${i}" title="Remover">${I.x}</button></div>`).join("")}
@@ -425,6 +463,7 @@ function ligar(el){
     if(i.tagName==="TEXTAREA")autog(i)});
   el.querySelectorAll("[data-dia]").forEach(b=>b.onclick=()=>{v.dia=+b.dataset.dia;sel=v.dia;salvar();render()});
   el.querySelectorAll("[data-et]").forEach(b=>b.onclick=()=>{setEtapa(v,b.dataset.et);salvar();render()});
+  el.querySelectorAll("[data-canal]").forEach(b=>b.onclick=()=>{v.canal=v.canal===b.dataset.canal?"":b.dataset.canal;salvar();render()});
   el.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=()=>{v.tipo=v.tipo===b.dataset.tipo?"":b.dataset.tipo;salvar();render()});
   el.querySelectorAll("a[data-url]").forEach(a=>a.onclick=()=>api().abrir_link(a.dataset.url));
   el.querySelectorAll("[data-rml]").forEach(b=>b.onclick=()=>{v.links.splice(+b.dataset.rml,1);salvar();render()});
@@ -446,19 +485,29 @@ function sequencia(){ // semanas seguidas com pelo menos 1 vídeo postado
 function progressoMetas(){
   const M=D.metas||{}, ms=+M.short||0, ml=+M.longo||0;
   if(!ms&&!ml)return null;
+  return null;
+}
+function progressoCanais(){
+  const cs=canais().filter(c=>(+c.short||0)+(+c.longo||0)>0);
+  if(!cs.length)return null;
   const esta=semanaDe(iso(new Date()));
-  const post=[...daSemana().filter(v=>v.etapa==="Postado").map(v=>({tipo:v.tipo,postado_em:v.postado_em||iso(new Date())})),...(D.historico||[])]
+  const post=[...daSemana().filter(v=>v.etapa==="Postado").map(v=>({tipo:v.tipo,canal:v.canal,postado_em:v.postado_em||iso(new Date())})),...(D.historico||[])]
     .filter(v=>v.postado_em&&semanaDe(v.postado_em)===esta);
-  const s=post.filter(v=>v.tipo==="Short").length, l=post.filter(v=>v.tipo==="Longo").length;
-  return {ms,ml,s,l,feito:Math.min(s,ms)+Math.min(l,ml),total:ms+ml};
+  let feito=0,total=0;
+  const linhas=cs.map(c=>{
+    const s=post.filter(v=>v.canal===c.nome&&v.tipo==="Short").length, l=post.filter(v=>v.canal===c.nome&&v.tipo==="Longo").length;
+    feito+=Math.min(s,+c.short||0)+Math.min(l,+c.longo||0);total+=(+c.short||0)+(+c.longo||0);
+    return {c,s,l};
+  });
+  return {linhas,feito,total};
 }
 function renderHero(){
   const hj=hojeIdx(), i=hj<0?0:hj, vs=doDia(i);
   const pend=vs.filter(v=>v.etapa!=="Postado"), sem=daSemana(), tot=sem.length, ok=sem.filter(v=>v.etapa==="Postado").length;
-  const M=progressoMetas();
+  const M=progressoCanais();
   const pct=M?Math.round(M.feito*100/M.total):(tot?Math.round(ok*100/tot):0), C=2*Math.PI*23, seq=sequencia();
-  const barra=(rot,f,m)=>m?`<div>${rot} <b>${f}/${m}</b><i><u class="${f>=m?"cheio":""}" style="width:${Math.min(100,f*100/m)}%"></u></i></div>`:"";
-  const metasHTML=M?`<div class="mt">${barra("Shorts",M.s,M.ms)}${barra("Longos",M.l,M.ml)}</div>`:"";
+  const barra=(rot,f,m)=>m?`<div class="br">${rot} <b>${f}/${m}</b><i><u class="${f>=m?"cheio":""}" style="width:${Math.min(100,f*100/m)}%"></u></i></div>`:`<div class="br"></div>`;
+  const metasHTML=M?`<div class="mcs">${M.linhas.map(x=>`<div class="mc"><span class="cn" title="${esc(x.c.nome)}"><i style="background:${x.c.cor}"></i>${esc(x.c.nome)}</span>${barra("Shorts",x.s,+x.c.short)}${barra("Longos",x.l,+x.c.longo)}</div>`).join("")}</div>`:"";
   const rotulo=hj<0?"Amanhã · segunda":"Hoje · "+DIAS[i].toLowerCase();
   let titulo,linha;
   if(!vs.length){titulo=hj<0?"Planeje a semana":"Dia livre";linha="Nenhum vídeo marcado. Bora adicionar um?"}
@@ -548,10 +597,12 @@ function renderCfg(){
   const L=D.lembrete=D.lembrete||{ativo:true,hora:"09:00",antes_postar:15};
   vCfg.innerHTML=`<h2><button class="ib" id="cVoltar">${I.back}</button>Ajustes</h2>
     ${htmlSync()}
-    <div class="cfg"><p>Meta de Shorts por semana<small>Conta os Shorts postados na semana. 0 = sem meta</small></p>
-      <div class="num"><button data-m="short" data-d="-1">−</button><b>${+(D.metas||{}).short||0}</b><button data-m="short" data-d="1">+</button></div></div>
-    <div class="cfg"><p>Meta de Longos por semana<small>Conta os Longos postados na semana. 0 = sem meta</small></p>
-      <div class="num"><button data-m="longo" data-d="-1">−</button><b>${+(D.metas||{}).longo||0}</b><button data-m="longo" data-d="1">+</button></div></div>
+    <div class="canais"><p>Canais e metas da semana<small>A meta conta os vídeos marcados como Postado, com o canal e o tipo escolhidos. 0 = sem meta.</small></p>
+      ${(D.canais||[]).map((c,i)=>`<div class="can" data-i="${i}">
+        <div class="l1"><i class="dot" style="background:${c.cor}"></i><input class="fld cnome" value="${esc(c.nome)}" placeholder="Nome do canal"><button class="ib crm" title="Remover canal">${I.x}</button></div>
+        <div class="l2"><div class="cm"><span>Shorts</span><div class="num"><button data-k="short" data-d="-1">−</button><b>${+c.short||0}</b><button data-k="short" data-d="1">+</button></div></div>
+          <div class="cm"><span>Longos</span><div class="num"><button data-k="longo" data-d="-1">−</button><b>${+c.longo||0}</b><button data-k="longo" data-d="1">+</button></div></div></div></div>`).join("")}
+      <button class="mini addc" id="cAdd">＋ Adicionar canal</button></div>
     ${WEB?`<div class="dica">Pra virar app no celular: no Chrome (Android), toque em ⋮ → <b>Adicionar à tela inicial</b>. No iPhone (Safari), toque em Compartilhar → <b>Adicionar à Tela de Início</b>.<br><br>Os lembretes ficam no widget do PC.</div>`:""}
     <div class="so-pc">
     <div class="cfg"><p>Avisos ligados<small>Notificação do Windows</small></p><button class="sw ${L.ativo?"on":""}" id="cAtivo"></button></div>
@@ -562,10 +613,19 @@ function renderCfg(){
     <div class="dica"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>W</kbd> mostra e esconde o widget.<br>Arraste um vídeo até a aba de outro dia pra mudar o dia.</div>
     </div>`;
   ligarSync();
-  vCfg.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
-    D.metas=D.metas||{short:0,longo:0};const k=b.dataset.m;
-    D.metas[k]=Math.max(0,Math.min(50,(+D.metas[k]||0)+ +b.dataset.d));
-    b.parentElement.querySelector("b").textContent=D.metas[k];salvar()});
+  vCfg.querySelectorAll(".can").forEach(el=>{
+    const c=D.canais[+el.dataset.i];
+    el.querySelector(".cnome").oninput=e=>{const novo=e.target.value,velho=c.nome;
+      if(velho){D.videos.forEach(v=>{if(v.canal===velho)v.canal=novo});(D.historico||[]).forEach(v=>{if(v.canal===velho)v.canal=novo})}
+      c.nome=novo;salvar()};
+    el.querySelector(".crm").onclick=()=>{if(confirm(`Remover o canal "${c.nome||"sem nome"}"? Os vídeos continuam, só ficam sem meta.`)){D.canais.splice(+el.dataset.i,1);salvar();renderCfg()}};
+    el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+      c[k]=Math.max(0,Math.min(50,(+c[k]||0)+ +b.dataset.d));b.parentElement.querySelector("b").textContent=c[k];salvar()});
+  });
+  cAdd.onclick=()=>{D.canais=D.canais||[];
+    const usadas=D.canais.map(c=>c.cor),cor=CANAL_CORES.find(c=>!usadas.includes(c))||CANAL_CORES[D.canais.length%CANAL_CORES.length];
+    D.canais.push({id:"c"+Date.now().toString(36),nome:"",short:0,longo:0,cor});salvar();renderCfg();
+    const ins=vCfg.querySelectorAll(".cnome");ins[ins.length-1].focus()};
   cVoltar.onclick=()=>mostrar("main");
   if(WEB)return;
   cAtivo.onclick=()=>{L.ativo=!L.ativo;salvar();renderCfg()};
@@ -598,12 +658,12 @@ bTema.onclick=()=>{D.tema=D.tema==="claro"?"escuro":"claro";aplicarTema();salvar
 
 /* ---------- sincronização (Supabase) ---------- */
 const SUPA={url:"https://gnalqgstohqeprnwnohu.supabase.co",key:"sb_publishable_NJDWKrTQJ0oJ1myh--DaPw_94mUzWcZ"};
-const SYNC_KEYS=["videos","notas_dia","historico","metas"];
+const SYNC_KEYS=["videos","notas_dia","historico","canais"];
 function mesclar(loc,rem){
   const vids=new Map();(loc.videos||[]).forEach(v=>vids.set(v.id,v));(rem.videos||[]).forEach(v=>vids.set(v.id,v));
   const hist=new Map();[...(loc.historico||[]),...(rem.historico||[])].forEach(h=>hist.set((h.titulo||"")+"|"+(h.postado_em||""),h));
   const notas={...(loc.notas_dia||{})};Object.entries(rem.notas_dia||{}).forEach(([k,v])=>{if(v)notas[k]=v});
-  return {videos:[...vids.values()],historico:[...hist.values()],notas_dia:notas,metas:rem.metas||loc.metas||{short:0,longo:0}};
+  return {videos:[...vids.values()],historico:[...hist.values()],notas_dia:notas,canais:(rem.canais&&rem.canais.length?rem.canais:loc.canais)||[]};
 }
 let renderPendente=false;
 function editando(){const a=document.activeElement;return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&!a.closest(".sync")}
@@ -740,7 +800,7 @@ async function iniciar(){
   D=await api().carregar()||{};
   D.videos=D.videos||[];D.historico=D.historico||[];D.notas_dia=D.notas_dia||{};
   D.lembrete=D.lembrete||{ativo:true,hora:"09:00",antes_postar:15};
-  D.metas=D.metas||{short:0,longo:0};
+  migrarCanais();
   if(WEB)D.compacto=false;
   const hj=hojeIdx();sel=hj<0?0:hj;
   pin.classList.toggle("on",!!D.fixo);

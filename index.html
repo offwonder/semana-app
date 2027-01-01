@@ -294,7 +294,28 @@ body.claro .chip2.sel{color:var(--b2)}
 body.web{--f:"Inter",system-ui,-apple-system,sans-serif;--fd:"Inter",system-ui,-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";letter-spacing:-.005em}
 body.web h1,body.web h2,body.web .hero b,body.web .tab b{letter-spacing:-.02em}
-body.web{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.web{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;display:block;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+html:has(body.web){height:auto}
+/* celular: a página toda rola; dias grudados no topo; botão fixo embaixo */
+body.web .main{overflow:visible;flex:none;min-height:40vh;padding-bottom:14px}
+body.web .tabs{position:sticky;top:0;z-index:6;background:var(--bg);padding-top:10px;padding-bottom:8px;
+  box-shadow:0 8px 12px -10px rgba(0,0,0,.5)}
+body.web .foot{position:sticky;bottom:0;z-index:6;background:linear-gradient(to top,var(--bg) 70%,transparent);
+  padding-bottom:calc(12px + env(safe-area-inset-bottom));padding-top:14px}
+body.web .pn{overflow:visible;min-height:calc(100dvh - 60px)}
+body.web .hero{margin-top:10px;padding:12px 12px 12px 14px}
+body.web .hero b{font-size:17px}
+body.web .metasBox{padding:10px 12px 4px}
+body.web .mr{grid-template-columns:minmax(0,1fr) 40px 40px;gap:10px;padding:5px 0}
+body.web .an .rg,body.web .an svg{width:30px;height:30px}
+body.web .an b{font-size:9.5px}body.web .an b em{font-size:9px}
+body.web .an span{font-size:9.5px}
+body.web .mn b{font-size:12.5px}body.web .mn span{font-size:11px}
+body.web .mn .pb{height:4px;margin-top:4px}
+body.web .ed{padding:2px 12px 14px 14px}
+body.web .op em{font-size:10px}
+@media (max-width:370px){body.web .tab small{font-size:10px}body.web .tab b{font-size:15px}body.web .tabs{padding-left:8px;padding-right:8px}}
 body.web #pin,body.web #fechar,body.web #bCpt,body.web .so-pc{display:none!important}
 body.web input,body.web textarea,body.web select{font-size:16px}
 body.web .ib{width:36px;height:36px}

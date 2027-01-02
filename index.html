@@ -222,6 +222,11 @@ body.claro .item.ideia .st{color:#f59e0b}
 .num button{width:32px;height:32px;border-radius:9px;background:var(--hover);font-size:17px;font-weight:600;color:var(--txt)}
 .num button:hover{background:rgba(127,127,127,.2)}
 .num b{min-width:26px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+/* ---------- atrasados / dias com data ---------- */
+.atrs{font-style:normal;font-weight:600;color:#ff6b6b}body.claro .atrs{color:#dc2626}
+.tab.atr:not(.sel)::after{content:"";position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 6px #ff4d4d}
+.tab{position:relative}
+.seg.g7 .op{line-height:1.15}.seg.g7 .op em{display:block;font-size:11px;font-weight:600;opacity:.8}
 /* ---------- canais ---------- */
 .hero{flex-wrap:wrap}
 .metasBox{margin:10px 12px 0;padding:12px 14px 6px;border-radius:16px;flex:none;
@@ -443,15 +448,42 @@ novo.innerHTML=`<span class="st">${I.plus}</span>Novo vídeo`;
 
 function segunda(){const h=new Date();h.setHours(0,0,0,0);const w=(h.getDay()+6)%7;
   const s=new Date(h);s.setDate(h.getDate()-(w===6?-1:w));return s;}   // domingo já mostra a próxima semana
-const diaData=i=>{const d=segunda();d.setDate(d.getDate()+i);return d};
+// abas = hoje + próximos dias (sem domingo). Cada vídeo tem uma data real (v.data = "AAAA-MM-DD")
+function janela(){const d=new Date();d.setHours(0,0,0,0);const out=[];while(out.length<6){if(d.getDay()!==0)out.push(new Date(d));d.setDate(d.getDate()+1)}return out}
+const diaData=i=>janela()[i];
+const DSEM=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"], DSEM_L=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const nomeDia=i=>i===IDEIAS?"Ideias":DSEM_L[janela()[i].getDay()];
 const dd=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const hojeIdx=()=>{const w=(new Date().getDay()+6)%7;return w===6?-1:w};
+const hojeISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const hojeIdx=()=>new Date().getDay()===0?-1:0; // a 1ª aba é sempre hoje (no domingo, é segunda)
+const atrasado=v=>v.dia!==IDEIAS&&v.data&&v.data<hojeISO()&&v.etapa!=="Postado";
+function setDia(v,i){
+  if(i===IDEIAS){v.dia=IDEIAS;delete v.data;return}
+  const d=janela()[i];v.data=iso(d);v.dia=(d.getDay()+6)%7;
+}
+const idxDe=v=>{if(v.dia===IDEIAS)return IDEIAS;if(atrasado(v))return 0;const k=janela().findIndex(d=>iso(d)===v.data);return k<0?0:k};
+function migrarDatas(){
+  let mudou=false;
+  // vídeos antigos (só tinham "dia da semana"): ganham a data desta semana
+  D.videos.forEach(v=>{if(v.dia!==IDEIAS&&!v.data){const d=segunda();d.setDate(d.getDate()+(+v.dia||0));v.data=iso(d);mudou=true}});
+  // postados de dias que já passaram vão pro histórico (continuam contando nas metas)
+  const hj=hojeISO(),velhos=D.videos.filter(v=>v.dia!==IDEIAS&&v.etapa==="Postado"&&v.data&&v.data<hj);
+  if(velhos.length){D.historico=D.historico||[];
+    velhos.forEach(v=>D.historico.push({titulo:v.titulo,tipo:v.tipo||"",canal:v.canal||"",postado_em:v.postado_em||v.data}));
+    D.videos=D.videos.filter(v=>!velhos.includes(v));mudou=true}
+  return mudou;
+}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const host=u=>{try{return new URL(u).hostname}catch{return ""}};
 let tSave;function salvar(){clearTimeout(tSave);tSave=setTimeout(()=>api().salvar(D),300);Sync.marcar();}
 function autog(t){t.style.height="auto";t.style.height=(t.scrollHeight+1)+"px"}
-const doDia=i=>D.videos.filter(v=>v.dia===i).sort((a,b)=>(a.hora||"99:99").localeCompare(b.hora||"99:99"));
+const doDia=i=>{
+  if(i===IDEIAS)return D.videos.filter(v=>v.dia===IDEIAS);
+  const k=iso(janela()[i]);
+  return D.videos.filter(v=>v.dia!==IDEIAS&&(v.data===k||(i===0&&atrasado(v))))
+    .sort((a,b)=>(atrasado(b)-atrasado(a))||(a.hora||"99:99").localeCompare(b.hora||"99:99"));
+};
 function setEtapa(v,e){v.etapa=e;if(e==="Postado")v.postado_em=v.postado_em||iso(new Date());else delete v.postado_em}
 const sub=v=>[v.dia===IDEIAS?"Ideia":v.etapa,v.tipo,v.canal].filter(Boolean).map(esc).join(" · ");
 const daSemana=()=>D.videos.filter(v=>v.dia!==IDEIAS);
@@ -468,16 +500,16 @@ function migrarCanais(){
 function render(){
   if(D.compacto) return renderCompacto();
   tt.firstChild.textContent="Semana";
-  semana.textContent=`${dd(segunda())} – ${dd(diaData(5))}`;
+  semana.textContent=`${dd(diaData(0))} – ${dd(diaData(5))}`;
   const ok=daSemana().filter(v=>v.etapa==="Postado").length;
   limpar.style.display=ok&&sel!==IDEIAS?"":"none";
   novo.innerHTML=`<span class="st">${I.plus}</span>${sel===IDEIAS?"Nova ideia":"Novo vídeo"}`;
   renderHero();
 
   const hj=hojeIdx();
-  tabs.innerHTML=DIAS.map((n,i)=>{const vs=doDia(i);
-    return `<button class="tab ${i===sel?"sel":""} ${i===hj?"hoje":""}" data-i="${i}" title="${n}${i===hj?" (hoje)":""}">
-      <small>${n.slice(0,3)}</small><b>${diaData(i).getDate()}</b>
+  tabs.innerHTML=janela().map((d,i)=>{const vs=doDia(i),n=DSEM_L[d.getDay()];
+    return `<button class="tab ${i===sel?"sel":""} ${i===hj?"hoje":""} ${i===0&&vs.some(atrasado)?"atr":""}" data-i="${i}" title="${n} ${dd(d)}${i===hj?" (hoje)":""}">
+      <small>${i===hj?"Hoje":DSEM[d.getDay()]}</small><b>${d.getDate()}</b>
       <span class="dots">${vs.length&&vs.every(v=>v.etapa==="Postado")?`<span class="ok">✓ feito</span>`:vs.slice(0,4).map(v=>`<i style="--c:${cor(v.etapa)}"></i>`).join("")}</span></button>`}).join("")
     +(()=>{const n=doDia(IDEIAS).length;return `<button class="tab ideia ${sel===IDEIAS?"sel":""}" data-i="${IDEIAS}" title="Ideias sem dia marcado (arraste pra um dia)">
       <small>Ideias</small><b>${I.ideia}</b><span class="dots">${n?`<span class="cnt">${n}</span>`:""}</span></button>`})();
@@ -487,11 +519,11 @@ function render(){
     b.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect="move";b.classList.add("drop")};
     b.ondragleave=()=>b.classList.remove("drop");
     b.ondrop=e=>{e.preventDefault();const v=D.videos.find(x=>x.id===e.dataTransfer.getData("text/id"));
-      if(v){v.dia=i;sel=i;salvar();render()}};
+      if(v){setDia(v,i);sel=i;salvar();render()}};
   });
 
   const vs=doDia(sel);
-  const nomeSel=sel===IDEIAS?"ideias":DIAS[sel].toLowerCase();
+  const nomeSel=sel===IDEIAS?"ideias":(sel===hj?"hoje":nomeDia(sel).toLowerCase());
   let h=(sel===IDEIAS?`<div class="ideiaHead"><div class="ic2">${I.ideia}</div><div><b>Banco de ideias</b><span>${vs.length?`${vs.length} ideia${vs.length>1?"s":""} guardada${vs.length>1?"s":""} · arraste ou abra pra marcar um dia`:"Guarde aqui as ideias sem dia marcado"}</span></div></div>`:"")+`<textarea class="nota" id="notaDia" rows="1" placeholder="${sel===IDEIAS?"Anotações gerais, temas, inspirações…":"Anotações de "+nomeSel+"…"}">${esc(D.notas_dia[sel])}</textarea>`;
   if(!vs.length) h+=`<div class="vazio">${sel===IDEIAS?"Nenhuma ideia ainda. Anote aqui tudo que vier na cabeça 💡<br>Depois arraste pra um dia ou abra e escolha o dia.":"Nada em "+nomeSel+"."}</div>`;
   if(sel===IDEIAS&&vs.length){
@@ -508,11 +540,11 @@ function itemHTML(v){
   const e=et(v.etapa), ideia=v.dia===IDEIAS;
   return `<div class="item ${ideia?"ideia":""} ${aberto===v.id?"open":""} ${v.etapa==="Postado"&&!ideia?"done":""}" style="--c:${ideia?"var(--editar)":"var("+e[2]+")"}" data-id="${v.id}">
     <div class="row" draggable="true" title="Arraste para outro dia">${ideia?`<span class="st">${I.ideia}</span>`:`<button class="st" data-act="av" title="${e[0]} · clique para avançar">${I[e[1]]}</button>`}
-      <div class="t"><b>${esc(v.titulo)||"<span style='color:var(--faint)'>Sem título</span>"}</b><span>${sub(v)}</span></div>
+      <div class="t"><b>${esc(v.titulo)||"<span style='color:var(--faint)'>Sem título</span>"}</b><span>${atrasado(v)?`<em class="atrs">Atrasado · ${DSEM[new Date(v.data+"T12:00:00").getDay()]} ${dd(new Date(v.data+"T12:00:00"))}</em> · `:""}${sub(v)}</span></div>
       <div class="meta">${v.links.length?`<span>${I.link}${v.links.length}</span>`:""}${v.notas?`<span>${I.note}</span>`:""}${v.hora?`<span class="hr">${v.hora}</span>`:""}</div></div>
     <div class="ed">
       <input class="tit" data-f="titulo" value="${esc(v.titulo)}" placeholder="Título">
-      <div class="lbl">${ideia?"Marcar pra um dia":"Dia"}</div><div class="seg g7">${DIAS.map((n,i)=>`<button class="op ${v.dia===i?"sel":""}" data-dia="${i}" style="--c:var(--b2)">${n.slice(0,3)}</button>`).join("")}<button class="op ${ideia?"sel":""}" data-dia="${IDEIAS}" style="--c:var(--editar)" title="Guardar como ideia, sem dia">💡</button></div>
+      <div class="lbl">${ideia?"Marcar pra um dia":"Dia"}</div><div class="seg g7">${janela().map((d,i)=>`<button class="op ${!ideia&&v.data===iso(d)?"sel":""}" data-dia="${i}" style="--c:var(--b2)" title="${DSEM_L[d.getDay()]} ${dd(d)}">${DSEM[d.getDay()]}<em>${d.getDate()}</em></button>`).join("")}<button class="op ${ideia?"sel":""}" data-dia="${IDEIAS}" style="--c:var(--editar)" title="Guardar como ideia, sem dia">💡</button></div>
       <div class="lbl ${ideia?"hide":""}">Etapa</div><div class="seg g5 ${ideia?"hide":""}">${ETAPAS.map(x=>`<button class="op ${v.etapa===x[0]?"sel":""}" data-et="${x[0]}" style="--c:var(${x[2]})" title="${x[0]}">${I[x[1]]}<em>${x[0]}</em></button>`).join("")}</div>
       <div class="lbl">Tipo</div><div class="seg g2">${TIPOS.map(t=>`<button class="op ${v.tipo===t?"sel":""}" data-tipo="${t}">${t}</button>`).join("")}</div>
       <div class="lbl">${ideia?"Pra qual canal?":"Canal"}</div><div class="chips">${[...canais().map(c=>c.nome),...(v.canal&&!canais().some(c=>c.nome===v.canal)?[v.canal]:[])].map(n=>`<button class="chip2 ${v.canal===n?"sel":""}" data-canal="${esc(n)}" style="--c:${corCanal(n)}"><i></i>${esc(n)}</button>`).join("")}${canais().length?"":`<span class="dica0">Cadastre seus canais em ⚙️ Ajustes</span>`}</div>
@@ -530,7 +562,7 @@ function ligar(el){
   const row=el.querySelector(".row");
   row.onclick=e=>{
     if(e.target.closest("[data-act=av]")){setEtapa(v,ETAPAS[(idx()+1)%5][0]);salvar();render();return}
-    if(D.compacto){D.compacto=false;sel=v.dia;aberto=v.id;aplicarModo();return}
+    if(D.compacto){D.compacto=false;sel=idxDe(v);aberto=v.id;aplicarModo();return}
     aberto=aberto===v.id?null:v.id;render();};
   row.ondragstart=e=>{e.dataTransfer.setData("text/id",v.id);e.dataTransfer.effectAllowed="move";setTimeout(()=>el.classList.add("arrastando"),0)};
   row.ondragend=()=>{el.classList.remove("arrastando");document.querySelectorAll(".tab.drop").forEach(t=>t.classList.remove("drop"))};
@@ -542,7 +574,7 @@ function ligar(el){
       if(i.dataset.f==="canal")el.querySelector(".t span").innerHTML=sub(v)};
     if(i.dataset.f==="hora")i.onchange=()=>{v.hora=i.value;salvar();render()};
     if(i.tagName==="TEXTAREA")autog(i)});
-  el.querySelectorAll("[data-dia]").forEach(b=>b.onclick=()=>{v.dia=+b.dataset.dia;sel=v.dia;salvar();render()});
+  el.querySelectorAll("[data-dia]").forEach(b=>b.onclick=()=>{setDia(v,+b.dataset.dia);sel=+b.dataset.dia;salvar();render()});
   el.querySelectorAll("[data-et]").forEach(b=>b.onclick=()=>{setEtapa(v,b.dataset.et);salvar();render()});
   el.querySelectorAll("[data-canal]").forEach(b=>b.onclick=()=>{v.canal=v.canal===b.dataset.canal?"":b.dataset.canal;salvar();render()});
   el.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=()=>{v.tipo=v.tipo===b.dataset.tipo?"":b.dataset.tipo;salvar();render()});
@@ -603,7 +635,7 @@ function renderHero(){
     metasBox.querySelector(".mbh").onclick=()=>{D.metasFechado=!D.metasFechado;api().salvar(D);renderHero()};
   }else{metasBox.style.display="none";metasBox.innerHTML=""}
   const metasHTML="";
-  const rotulo=hj<0?"Amanhã · segunda":"Hoje · "+DIAS[i].toLowerCase();
+  const rotulo=hj<0?"Amanhã · segunda":"Hoje · "+nomeDia(0).toLowerCase();
   let titulo,linha;
   if(!vs.length){titulo=hj<0?"Planeje a semana":"Dia livre";linha="Nenhum vídeo marcado. Bora adicionar um?"}
   else if(!pend.length){titulo="Tudo postado! 🎉";linha=`${vs.length} vídeo${vs.length>1?"s":""} feito${vs.length>1?"s":""} hoje`}
@@ -771,6 +803,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(renderPendente&&!edi
 function aplicarRemoto(data){
   SYNC_KEYS.forEach(k=>{if(data[k]!==undefined)D[k]=data[k]});
   D.videos=D.videos||[];D.historico=D.historico||[];D.notas_dia=D.notas_dia||{};D.metas=D.metas||{short:0,longo:0};
+  if(migrarDatas()&&Sync.sess){Sync.ver++;Sync.agendar(1500)}
   api().salvar(D);redesenhar();
 }
 const Sync={sess:null,visto:null,ver:0,enviado:0,ocupado:false,t:null,estado:"",msg:"",quando:"",
@@ -879,8 +912,8 @@ function mostrarLogin(){
 }
 
 /* ---------- ações gerais ---------- */
-novo.onclick=()=>{const v={id:Date.now().toString(36),titulo:"",dia:sel,etapa:"Thumbnail",tipo:"",canal:"",hora:"",notas:"",links:[]};
-  D.videos.push(v);aberto=v.id;salvar();render();
+novo.onclick=()=>{const v={id:Date.now().toString(36),titulo:"",dia:0,etapa:"Thumbnail",tipo:"",canal:"",hora:"",notas:"",links:[]};
+  setDia(v,sel);D.videos.push(v);aberto=v.id;salvar();render();
   const c=document.querySelector(`.item[data-id="${v.id}"]`);c.scrollIntoView({block:"nearest"});c.querySelector("[data-f=titulo]").focus()};
 limpar.onclick=()=>{const ps=D.videos.filter(v=>v.etapa==="Postado");if(!ps.length)return;
   if(confirm(`Arquivar ${ps.length} vídeo(s) postado(s) no histórico?`)){
@@ -889,21 +922,26 @@ limpar.onclick=()=>{const ps=D.videos.filter(v=>v.etapa==="Postado");if(!ps.leng
     D.videos=D.videos.filter(v=>v.etapa!=="Postado");salvar();render()}};
 pin.onclick=()=>{D.fixo=!D.fixo;pin.classList.toggle("on",D.fixo);api().fixar(D.fixo);salvar()};
 fechar.onclick=()=>api().fechar();
-setInterval(()=>{const a=document.activeElement;if(vista==="main"&&(!a||a===document.body))render()},60000);
+let diaAtual=hojeISO();
+setInterval(()=>{
+  if(hojeISO()!==diaAtual){diaAtual=hojeISO();if(migrarDatas())salvar();if(sel!==IDEIAS)sel=0;aberto=null;redesenhar();return}
+  const a=document.activeElement;if(vista==="main"&&(!a||a===document.body))render()},60000);
 
 async function iniciar(){
   D=await api().carregar()||{};
   D.videos=D.videos||[];D.historico=D.historico||[];D.notas_dia=D.notas_dia||{};
   D.lembrete=D.lembrete||{ativo:true,hora:"09:00",antes_postar:15};
   migrarCanais();
+  const migrou=migrarDatas();
   if(WEB)D.compacto=false;
-  const hj=hojeIdx();sel=hj<0?0:hj;
+  sel=0;
   pin.classList.toggle("on",!!D.fixo);
   aplicarTema();
   document.body.classList.toggle("cpt",!!D.compacto);
   bCpt.innerHTML=D.compacto?I.grow:I.shrink;
   if(D.compacto)renderCompacto();else render();
   await Sync.carregar();
+  if(migrou){api().salvar(D);if(Sync.sess)Sync.ver++}
   if(Sync.sess)Sync.agendar(0);else if(WEB)mostrarLogin();
 }
 if(WEB&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
